@@ -1,0 +1,21 @@
+# Stage 1 - builder
+FROM python:3.9 AS builder
+
+# Set the required Python dependencies for inference
+RUN pip install --prefix=/install torch torchvision pillow
+
+
+# Stage 2 - runtime
+FROM python:3.9-slim AS runtime
+
+# Set working directory
+WORKDIR /app
+
+# Copy installed packages and binaries from builder
+COPY --from=builder /install /usr/local
+
+# Copy the model and script to the container
+COPY model.pt inference.py ./
+
+# Define the command to run the application
+ENTRYPOINT ["python", "inference.py"]

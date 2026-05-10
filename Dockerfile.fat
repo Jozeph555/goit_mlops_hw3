@@ -1,0 +1,17 @@
+# Base image with Python 3.9
+FROM python:3.9
+
+# Set working directory
+WORKDIR /app
+
+# Set the required system dependencies
+RUN apt-get update && apt-get install -y build-essential libgl1 
+
+# Set the required Python dependencies for inference
+RUN pip install torch torchvision pillow
+
+# Copy the model and script to the container
+COPY model.pt inference.py ./
+
+# Set the entry point to run the script
+ENTRYPOINT ["python", "inference.py"]
