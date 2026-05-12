@@ -1,21 +1,26 @@
 # Stage 1 - builder
-FROM python:3.9 AS builder
+FROM python:3.13 AS builder
 
 # Set the required Python dependencies for inference
-RUN pip install --prefix=/install torch torchvision pillow
+RUN pip install --prefix=/install \
+    torch torchvision pillow \
+    --index-url https://download.pytorch.org/whl/cpu
 
 
 # Stage 2 - runtime
-FROM python:3.9-slim AS runtime
+FROM gcr.io/distroless/python3
 
 # Set working directory
 WORKDIR /app
 
+# Set Python path to allow distroless to find installed packages
+ENV PYTHONPATH=/usr/lib/python3.13/site-packages
+
 # Copy installed packages and binaries from builder
-COPY --from=builder /install /usr/local
+COPY --from=builder /install/lib/python3.13/site-packages /usr/lib/python3.13/site-packages
 
 # Copy the model and script to the container
 COPY model.pt inference.py ./
 
 # Define the command to run the application
-ENTRYPOINT ["python", "inference.py"]
+ENTRYPOINT ["python3", "inference.py"]
